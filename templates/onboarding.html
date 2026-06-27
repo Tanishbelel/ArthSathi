@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArthSaathi — Your Financial DNA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    :root{--bg:#f5f4f0;--surface:rgba(255,255,255,0.65);--border:rgba(0,0,0,0.08);--text:#1a1a1a;--muted:#888;--accent:#1a1a1a;--gold:#C9A84C;}
+    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:3rem 1.5rem 6rem;}
+    .wordmark{font-size:1rem;font-weight:600;letter-spacing:-0.02em;margin-bottom:3rem;}
+    .onboard-header{text-align:center;max-width:480px;margin-bottom:3rem;}
+    .step-indicator{font-size:0.72rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1rem;}
+    .step-dots{display:flex;justify-content:center;gap:6px;margin-bottom:2rem;}
+    .dot{width:6px;height:6px;border-radius:50%;background:var(--border);transition:all 0.3s;}
+    .dot.active{background:var(--text);width:20px;border-radius:3px;}
+    .dot.done{background:#aaa;}
+    h1{font-size:clamp(1.5rem,4vw,2rem);font-weight:500;letter-spacing:-0.03em;margin-bottom:0.75rem;line-height:1.2;}
+    .subtitle{font-size:0.9rem;color:var(--muted);line-height:1.7;}
+    .questions-wrap{width:100%;max-width:520px;position:relative;}
+    .question-screen{display:none;animation:slideIn 0.35s ease;}
+    .question-screen.active{display:block;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(24px);}to{opacity:1;transform:translateX(0);}}
+    .q-label{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.6rem;}
+    .q-text{font-size:1.2rem;font-weight:500;letter-spacing:-0.02em;margin-bottom:1.75rem;line-height:1.4;}
+    .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:2rem;}
+    .options-grid.single{grid-template-columns:1fr;}
+    .opt{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;transition:all 0.18s;display:flex;align-items:flex-start;gap:10px;text-align:left;}
+    .opt:hover{border-color:rgba(0,0,0,0.18);background:rgba(255,255,255,0.9);}
+    .opt.selected{border-color:var(--text);background:rgba(0,0,0,0.04);}
+    .opt-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all 0.18s;font-size:10px;}
+    .opt.selected .opt-check{background:var(--text);border-color:var(--text);color:#fff;}
+    .opt-label{font-size:0.88rem;font-weight:500;line-height:1.35;}
+    .opt-sub{font-size:0.75rem;color:var(--muted);margin-top:2px;line-height:1.4;}
+    .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;}
+    .btn-back{font-size:0.85rem;color:var(--muted);background:none;border:none;cursor:pointer;font-family:inherit;padding:8px 0;}
+    .btn-back:hover{color:var(--text);}
+    .btn-next{padding:10px 28px;background:var(--text);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:0.88rem;font-weight:500;cursor:pointer;transition:opacity 0.2s;}
+    .btn-next:hover{opacity:0.8;}
+    .btn-next:disabled{opacity:0.3;cursor:not-allowed;}
+    .submit-screen{text-align:center;display:none;}
+    .submit-screen.active{display:block;animation:slideIn 0.35s ease;}
+    .dna-preview{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;text-align:left;margin:2rem 0;}
+    .dna-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.85rem;}
+    .dna-row:last-child{border-bottom:none;}
+    .dna-key{color:var(--muted);}
+    .dna-val{font-weight:500;text-align:right;max-width:55%;}
+    .btn-submit{width:100%;padding:13px;background:var(--text);color:#fff;border:none;border-radius:12px;font-family:inherit;font-size:0.95rem;font-weight:500;cursor:pointer;transition:opacity 0.2s;}
+    .btn-submit:hover{opacity:0.8;}
+    /* voice bar */
+    #vbar{position:fixed;bottom:0;left:0;right:0;padding:14px 24px;font-size:0.85rem;text-align:center;z-index:999;font-family:'Inter',sans-serif;line-height:1.5;display:none;}
+    #vbar.s{background:#b5560a;color:#fff;}
+    #vbar.l{background:#2d6a4f;color:#fff;}
+    #vbar.d{background:#1a1a1a;color:#fff;}
+  </style>
+</head>
+<body>
+  <span class="wordmark">ArthSaathi</span>
+  <div class="onboard-header">
+    <p class="step-indicator">Building your Financial DNA</p>
+    <div class="step-dots" id="stepDots"></div>
+    <h1 id="mainHeading">Let's understand your finances</h1>
+    <p class="subtitle" id="mainSubtitle">Answer 10 quick questions so ArthSaathi can give you advice that's truly personal.</p>
+  </div>
+
+  <div class="questions-wrap">
+    {% if error %}<div style="background:rgba(192,57,43,0.08);border:1px solid rgba(192,57,43,0.2);color:#c0392b;padding:10px 14px;border-radius:8px;font-size:0.82rem;margin-bottom:1rem;">{{ error }}</div>{% endif %}
+
+    <form method="post" id="dnaForm">
+      {% csrf_token %}
+
+      <div class="question-screen active" data-q="1" data-field="income_type">
+        <p class="q-label">Question 1 of 10</p>
+        <p class="q-text">How do you earn your money?</p>
+        <div class="options-grid">
+          <div class="opt" data-value="salaried"><div class="opt-check">✓</div><div><div class="opt-label">Salaried</div><div class="opt-sub">Fixed monthly income</div></div></div>
+          <div class="opt" data-value="gig"><div class="opt-check">✓</div><div><div class="opt-label">Gig / Freelance</div><div class="opt-sub">Variable income</div></div></div>
+          <div class="opt" data-value="business"><div class="opt-check">✓</div><div><div class="opt-label">Business</div><div class="opt-sub">Self-employed</div></div></div>
+          <div class="opt" data-value="farmer"><div class="opt-check">✓</div><div><div class="opt-label">Farmer</div><div class="opt-sub">Seasonal income</div></div></div>
+          <div class="opt" data-value="student"><div class="opt-check">✓</div><div><div class="opt-label">Student</div><div class="opt-sub">Stipend or part-time</div></div></div>
+          <div class="opt" data-value="retired"><div class="opt-check">✓</div><div><div class="opt-label">Retired</div><div class="opt-sub">Pension or corpus</div></div></div>
+        </div>
+        <input type="hidden" name="income_type" id="f_income_type">
+        <div class="nav-row"><span></span><button type="button" class="btn-next" onclick="nextQ(1)" disabled id="next1">Next →</button></div>
+      </div>
+
+      <div class="question-screen" data-q="2" data-field="monthly_income_range">
+        <p class="q-label">Question 2 of 10</p>
+        <p class="q-text">What's your approximate monthly income?</p>
+        <div class="options-grid">
+          <div class="opt" data-value="Under ₹10,000"><div class="opt-check">✓</div><div><div class="opt-label">Under ₹10,000</div></div></div>
+          <div class="opt" data-value="₹10,000 – ₹25,000"><div class="opt-check">✓</div><div><div class="opt-label">₹10,000 – ₹25,000</div></div></div>
+          <div class="opt" data-value="₹25,000 – ₹50,000"><div class="opt-check">✓</div><div><div class="opt-label">₹25,000 – ₹50,000</div></div></div>
+          <div class="opt" data-value="₹50,000 – ₹1,00,000"><div class="opt-check">✓</div><div><div class="opt-label">₹50,000 – ₹1,00,000</div></div></div>
+          <div class="opt" data-value="Above ₹1,00,000"><div class="opt-check">✓</div><div><div class="opt-label">Above ₹1,00,000</div></div></div>
+          <div class="opt" data-value="Variable / Irregular"><div class="opt-check">✓</div><div><div class="opt-label">Variable / Irregular</div></div></div>
+        </div>
+        <input type="hidden" name="monthly_income_range" id="f_monthly_income_range">
+        <div class="nav-row"><button type="button" class="btn-back" onclick="prevQ(2)">← Back</button><button type="button" class="btn-next" onclick="nextQ(2)" disabled id="next2">Next →</button></div>
+      </div>
+
+      <div class="question-screen" data-q="3" data-field="primary_goal">
+        <p class="q-label">Question 3 of 10</p>
+        <p class="q-text">What's your most important financial goal?</p>
+        <div class="options-grid">
+          <div class="opt" data-value="emergency"><div class="opt-check">✓</div><div><div class="opt-label">Emergency fund</div></div></div>
+          <div class="opt" data-value="education"><div class="opt-check">✓</div><div><div class="opt-label">Child's education</div></div></div>
+          <div class="opt" data-value="retirement"><div class="opt-check">✓</div><div><div class="opt-label">Retirement</div></div></div>
+          <div class="opt" data-value="home"><div class="opt-check">✓</div><div><div class="opt-label">Buy a home</div></div></div>
+          <div class="opt" data-value="debt"><div class="opt-check">✓</div><div><div class="opt-label">Clear debt</div></div></div>
+          <div class="opt" data-value="wealth"><div class="opt-check">✓</div><div><div class="opt-label">Grow wealth</div></div></div>
+          <div class="opt" data-value="insurance"><div class="opt-check">✓</div><div><div class="opt-label">Get insured</div></div></div>
+          <div class="opt" data-value="scheme"><div class="opt-check">✓</div><div><div class="opt-label">Govt schemes</div></div></div>
+        </div>
+        <input type="hidden" name="primary_goal" id="f_primary_goal">
+        <div class="nav-row"><button type="button" class="btn-back" onclick="prevQ(3)">← Back</button><button type="button" class="btn-next" onclick="nextQ(3)" disabled id="next3">Next →</button></div>
+      </div>
+
+      <div class="question-screen" data-q="4" data-field="secondary_goal">
+        <p class="q-label">Question 4 of 10</p>
+        <p class="q-text">Any secondary financial goal?</p>
+        <div class="options-grid">
+          <div class="opt" data-value="emergency"><div class="opt-check">✓</div><div><div class="opt-label">Emergency fund</div></div></div>
+          <div class="opt" data-value="education"><div class="opt-check">✓</div><div><div class="opt-label">Child's education</div></div></div>
+          <div class="opt" data-value="retirement"><div class="opt-check">✓</div><div><div class="opt-label">Retirement</div></div></div>
+          <div class="opt" data-value="home"><div class="opt-check">✓</div><div><div class="opt-label">Buy a home</div></div></div>
+          <div class="opt" data-value="debt"><div class="opt-check">✓</div><div><div class="opt-label">Clear debt</div></div></div>
+          <div class="opt" data-value="wealth"><div class="opt-check">✓</div><div><div class="opt-label">Grow wealth</div></div></div>
+          <div class="opt" data-value=""><div class="opt-check">✓</div><div><div class="opt-label">None / Skip</div></div></div>
+        </div>
+        <input type="hidden" name="secondary_goal" id="f_secondary_goal">
+        <div class="nav-row"><button type="button" class="btn-back" onclick="prevQ(4)">← Back</button><button type="button" class="btn-next" onclick="nextQ(4)" disabled id="next4">Next →</button></div>
+      </div>
+
+      <div class="question-screen" data-q="5" data-field="dependents">
+        <p class="q-label">Question 5 of 10</p>
+        <p class="q-text">How many people depend on you financially?</p>
+        <div class="options-grid">
+          <div class="opt" data-value="0"><div class="opt-check">✓</div><div><div class="opt-label">None</div></div></div>
+          <div class="opt" data-value="1"><div class="opt-check">✓</div><div><div class="opt-label">1 person</div></div></div>
+          <div class="opt" data-value="2"><div class="opt-check">✓</div><div><div class="opt-label">2 people</div></div></div>
+          <div class="opt" data-value="3+"><div class="opt-check">✓</div><div><div class="opt-label">3 or more</div></div></div>
+        </div>
+        <input type="hidden" name="dependents" id="f_dependents">
+        <div class="nav-row"><button type="button" class="btn-back" onclick="prevQ(5)">← Back</button><button type="button" class="btn-next" onclick="nextQ(5)" disabled id="next5">Next →</button></div>
+      </div>
+
+      <div class="question-screen" data-q="6" data-field="risk_appetite">
+        <p class="q-label">Question 6 of 10</p>
+        <p class="q-text">If your ₹10,000 investment dropped to ₹8,000, what would you do?</p>
+        <div class="options-grid single">
+          <div class="opt" data-value="very_low"><div class="opt-check">✓</div><div><div class="opt-label">Panic and withdraw immediately</div></div></div>
+          <div class="opt" data-value="low"><div class="opt-check">✓</div><div><div class="opt-label">Feel worried but wait</div></div></div>
+          <div class="opt" data-value="medium"><div class="opt-check">✓</div><div><div class="opt-label">Stay calm, markets recover</div></div></div>
+          <div class="opt" data-value="high"><div class="opt-check">✓</div><div><div class="opt-label">Buy more while it's cheap</div></div></div>
+        </div>
+        <input type="hidden" name="risk_appetite" id="f_risk_appetite">
+        <div class="nav-row"><button type="button" class="btn-back" onclick="prevQ(6)">← Back</button><button type="button" class="btn-next" onclick="nextQ(6)" disabled id="next6">Next →</button></div>
+      </div>
+
+      <div class="question-screen" data-q="7" data-field="financial_literacy">
+        <p class="q-label">Question 7 of 10</p>
+        <p class="q-text">How would you describe your financial knowledge?</p>
+        <div class="options-grid single">
+          <div class="opt" data-value="beginner"><div class="opt-check">✓</div><div><div class="opt-label">Beginner — I know very little</div></div></div>
+          <div class="opt" data-value="some"><div class="opt-check">✓</div><div><div class="opt-label">Some basics — FD, savings</div></div></div>
+          <div class="opt" data-value="moderate"><div class="opt-check">✓</div><div><div class="opt-label">Moderate — SIP, mutual funds</div></div></div>
+          <div class="opt" data-value="advanced"><div class="opt-check">✓</div><div><div class="opt-label">Advanced — active investor</div></div></div>
+        </div>
+        <input type="hidden" name="financial_literacy" id="f_financial_literacy">
+        <div class="nav-row"><button type="button" class="btn-back" onclick="prevQ(7)">← Back</button><button type="button" class="btn-next" onclick="nextQ(7)" disabled id="next7">Next →</button></div>
+      </div>
+
+      <div class="question-screen" data-q="8" data-field="savings_habit">
+        <p class="q-label">Question 8 of 10</p>
+        <p class="q-text">How do you currently save money?</p>
+        <div class="options-grid single">
+          <div class="opt" data-value="none"><div class="opt-check">✓</div><div><div class="opt-label">I spend everything I earn</div></div></div>
+          <div class="opt" data-value="irregular"><div class="opt-check">✓</div><div><div class="opt-label">I save sometimes when I have extra</div></div></div>
+          <div class="opt" data-value="regular_small"><div class="opt-check">✓</div><div><div class="opt-label">I save a fixed amount regularly</div></div></div>
+          <div class="opt" data-value="regular_large"><div class="opt-check">✓</div><div><div class="opt-label">I save aggressively — 20%+</div></div></div>
+        </div>
+        <input type="hidden" name="savings_habit" id="f_savings_habit">
+        <div class="nav-row"><button type="button" class="btn-back" onclick="prevQ(8)">← Back</button><button type="button" class="btn-next" onclick="nextQ(8)" disabled id="next8">Next →</button></div>
+      </div>
+
+      <div class="question-screen" data-q="9" data-field="debt_situation">
+        <p class="q-label">Question 9 of 10</p>
+        <p class="q-text">What's your current debt situation?</p>
+        <div class="options-grid">
+          <div class="opt" data-value="none"><div class="opt-check">✓</div><div><div class="opt-label">No debt</div></div></div>
+          <div class="opt" data-value="small"><div class="opt-check">✓</div><div><div class="opt-label">Small / manageable</div></div></div>
+          <div class="opt" data-value="significant"><div class="opt-check">✓</div><div><div class="opt-label">Significant — worries me</div></div></div>
+          <div class="opt" data-value="severe"><div class="opt-check">✓</div><div><div class="opt-label">Severe — I struggle</div></div></div>
+        </div>
+        <input type="hidden" name="debt_situation" id="f_debt_situation">
+        <div class="nav-row"><button type="button" class="btn-back" onclick="prevQ(9)">← Back</button><button type="button" class="btn-next" onclick="nextQ(9)" disabled id="next9">Next →</button></div>
+      </div>
+
+      <div class="question-screen" data-q="10" data-field="biggest_fear">
+        <p class="q-label">Question 10 of 10</p>
+        <p class="q-text">What's your biggest financial fear?</p>
+        <div class="options-grid">
+          <div class="opt" data-value="scam"><div class="opt-check">✓</div><div><div class="opt-label">Being scammed</div></div></div>
+          <div class="opt" data-value="job_loss"><div class="opt-check">✓</div><div><div class="opt-label">Losing income</div></div></div>
+          <div class="opt" data-value="medical"><div class="opt-check">✓</div><div><div class="opt-label">Medical costs</div></div></div>
+          <div class="opt" data-value="debt_trap"><div class="opt-check">✓</div><div><div class="opt-label">Debt trap</div></div></div>
+          <div class="opt" data-value="old_age"><div class="opt-check">✓</div><div><div class="opt-label">Old age poverty</div></div></div>
+          <div class="opt" data-value="inflation"><div class="opt-check">✓</div><div><div class="opt-label">Rising prices</div></div></div>
+        </div>
+        <input type="hidden" name="biggest_fear" id="f_biggest_fear">
+        <div style="margin-top:1.5rem;margin-bottom:2rem;">
+          <label style="display:block;font-size:0.78rem;color:var(--muted);margin-bottom:6px;">Preferred language</label>
+          <select name="preferred_language" id="f_preferred_language" style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,0.8);font-family:inherit;font-size:0.88rem;color:var(--text);outline:none;">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="mr">Marathi</option>
+            <option value="kn">Kannada</option>
+            <option value="ta">Tamil</option>
+            <option value="te">Telugu</option>
+            <option value="bn">Bengali</option>
+          </select>
+        </div>
+        <div class="nav-row"><button type="button" class="btn-back" onclick="prevQ(10)">← Back</button><button type="button" class="btn-next" onclick="showReview()" disabled id="next10">Review →</button></div>
+      </div>
+
+      <div class="submit-screen" id="reviewScreen">
+        <p class="q-label">Your Financial DNA</p>
+        <p class="q-text" style="font-size:1.4rem;">Ready to meet your guardian?</p>
+        <div class="dna-preview" id="dnaPreview"></div>
+        <button type="submit" class="btn-submit">Build my ArthSaathi →</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="vbar"></div>
+
+  <script src="{% static 'js/voice-engine.js' %}"></script>
+  <script>
+    const TOTAL = 10;
+    let current = 1;
+    const answers = {};
+
+    // Build dots
+    const dotsEl = document.getElementById('stepDots');
+    for (let i = 1; i <= TOTAL; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i===1?' active':'');
+      d.id = 'dot'+i;
+      dotsEl.appendChild(d);
+    }
+
+    function updateDots(q) {
+      for (let i=1;i<=TOTAL;i++) {
+        document.getElementById('dot'+i).className = 'dot'+(i<q?' done':i===q?' active':'');
+      }
+    }
+
+    // Click handlers
+    document.querySelectorAll('.question-screen').forEach(screen => {
+      const q = parseInt(screen.dataset.q);
+      const field = screen.dataset.field;
+      screen.querySelectorAll('.opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+          screen.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          const val = opt.dataset.value;
+          answers[field] = val;
+          document.getElementById('f_'+field).value = val;
+          const nb = document.getElementById('next'+q);
+          if (nb) nb.disabled = false;
+        });
+      });
+    });
+
+    function showQ(q) {
+      document.querySelectorAll('.question-screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('reviewScreen').classList.remove('active');
+      const s = document.querySelector('[data-q="'+q+'"]');
+      if (s) s.classList.add('active');
+      current = q;
+      updateDots(q);
+    }
+    function nextQ(q) { if(q<TOTAL) showQ(q+1); }
+    function prevQ(q) { if(q>1) showQ(q-1); }
+
+    function showReview() {
+      document.querySelectorAll('.question-screen').forEach(s=>s.classList.remove('active'));
+      document.getElementById('reviewScreen').classList.add('active');
+      document.getElementById('mainHeading').textContent = 'Your Financial DNA';
+      document.getElementById('mainSubtitle').textContent = 'Confirm and begin.';
+      updateDots(TOTAL+1);
+      const labels={income_type:'Income type',monthly_income_range:'Monthly income',primary_goal:'Primary goal',secondary_goal:'Secondary goal',dependents:'Dependents',risk_appetite:'Risk',financial_literacy:'Literacy',savings_habit:'Savings',debt_situation:'Debt',biggest_fear:'Biggest fear'};
+      document.getElementById('dnaPreview').innerHTML = Object.entries(labels).map(([k,l])=>`<div class="dna-row"><span class="dna-key">${l}</span><span class="dna-val">${answers[k]||'—'}</span></div>`).join('');
+    }
+
+    // ── Voice Onboarding ─────────────────────────────────────
+    const vbar = document.getElementById('vbar');
+    function setBar(text, cls) { vbar.style.display='block'; vbar.className=cls||'d'; vbar.textContent=text; }
+
+    const VOICE_QUESTIONS = [
+      { field:'income_type', q:1,
+        ask:'Question 1 of 10. How do you earn your money? Say: salaried, gig worker, business owner, farmer, student, or retired.',
+        map:{'salaried':'salaried','gig':'gig','gig worker':'gig','freelance':'gig','freelancer':'gig','business':'business','business owner':'business','farmer':'farmer','agriculture':'farmer','student':'student','retired':'retired','pension':'retired'} },
+      { field:'monthly_income_range', q:2,
+        ask:'Question 2. What is your monthly income? Say: under ten thousand, ten to twenty five, twenty five to fifty, fifty to one lakh, above one lakh, or variable.',
+        map:{'under ten':'Under ₹10,000','ten to twenty':'₹10,000 – ₹25,000','twenty five to fifty':'₹25,000 – ₹50,000','fifty to one':'₹50,000 – ₹1,00,000','above one lakh':'Above ₹1,00,000','above one':'Above ₹1,00,000','variable':'Variable / Irregular','irregular':'Variable / Irregular','varies':'Variable / Irregular'} },
+      { field:'primary_goal', q:3,
+        ask:'Question 3. What is your most important financial goal? Say: emergency fund, child education, retirement, buy home, clear debt, grow wealth, insurance, or government schemes.',
+        map:{'emergency':'emergency','emergency fund':'emergency','education':'education','child education':'education','child':'education','retirement':'retirement','home':'home','buy home':'home','house':'home','debt':'debt','clear debt':'debt','wealth':'wealth','grow wealth':'wealth','invest':'wealth','insurance':'insurance','scheme':'scheme','government':'scheme','schemes':'scheme'} },
+      { field:'secondary_goal', q:4,
+        ask:'Question 4. Any secondary goal? Say one or say none to skip.',
+        map:{'emergency':'emergency','education':'education','retirement':'retirement','home':'home','debt':'debt','wealth':'wealth','insurance':'insurance','scheme':'scheme','none':'','skip':'','no':'','nothing':''} },
+      { field:'dependents', q:5,
+        ask:'Question 5. How many people depend on you financially? Say: none, one, two, or three or more.',
+        map:{'none':'0','no one':'0','nobody':'0','zero':'0','one':'1','1':'1','two':'2','2':'2','three':'3+','four':'3+','five':'3+','more':'3+','three or more':'3+'} },
+      { field:'risk_appetite', q:6,
+        ask:'Question 6. What is your risk appetite? Say: very low, low, medium, or high.',
+        map:{'very low':'very_low','no risk':'very_low','low':'low','safe':'low','medium':'medium','moderate':'medium','balanced':'medium','high':'high','aggressive':'high'} },
+      { field:'financial_literacy', q:7,
+        ask:'Question 7. How would you describe your financial knowledge? Say: beginner, some basics, moderate, or advanced.',
+        map:{'beginner':'beginner','very little':'beginner','nothing':'beginner','some':'some','basics':'some','moderate':'moderate','medium':'moderate','advanced':'advanced','expert':'advanced','a lot':'advanced'} },
+      { field:'savings_habit', q:8,
+        ask:'Question 8. How do you save money? Say: spend everything, save sometimes, save regularly, or save aggressively.',
+        map:{'spend everything':'none','spend all':'none','nothing':'none','no savings':'none','sometimes':'irregular','occasionally':'irregular','sometimes extra':'irregular','regularly':'regular_small','fixed amount':'regular_small','every month':'regular_small','aggressively':'regular_large','twenty percent':'regular_large','a lot':'regular_large'} },
+      { field:'debt_situation', q:9,
+        ask:'Question 9. What is your debt situation? Say: no debt, small debt, significant debt, or severe debt.',
+        map:{'no debt':'none','no':'none','zero debt':'none','clean':'none','small':'small','manageable':'small','some':'small','significant':'significant','worried':'significant','moderate debt':'significant','severe':'severe','struggling':'severe','can\'t pay':'severe'} },
+      { field:'biggest_fear', q:10,
+        ask:'Question 10. What is your biggest financial fear? Say: being scammed, losing income, medical costs, debt trap, old age poverty, or rising prices.',
+        map:{'scam':'scam','cheated':'scam','fraud':'scam','scammed':'scam','losing income':'job_loss','job loss':'job_loss','lose job':'job_loss','income':'job_loss','medical':'medical','hospital':'medical','health':'medical','debt trap':'debt_trap','trap':'debt_trap','loans':'debt_trap','old age':'old_age','retirement poverty':'old_age','future':'old_age','inflation':'inflation','rising prices':'inflation','prices':'inflation','expensive':'inflation'} },
+    ];
+
+    function matchVoice(transcript, map) {
+      for (const [k,v] of Object.entries(map)) {
+        if (transcript.includes(k)) return v;
+      }
+      return null;
+    }
+
+    function askVoiceQ(index) {
+      if (index >= VOICE_QUESTIONS.length) {
+        // Done — detect language from speech pattern, then submit
+        setBar('🔊 All done — building your profile…', 's');
+        VE.speak('Excellent! You have answered all 10 questions. Your Financial DNA is ready. Taking you to your personal ArthSaathi now.', () => {
+          document.getElementById('dnaForm').submit();
+        });
+        return;
+      }
+
+      const qObj = VOICE_QUESTIONS[index];
+      showQ(qObj.q);
+      setBar('🔊 Question ' + qObj.q + ' of 10 — speaking…', 's');
+
+      VE.speak(qObj.ask, () => {
+        setBar('🎙️ Listening for your answer…', 'l');
+        VE.listen(transcript => {
+          const value = matchVoice(transcript, qObj.map);
+          if (value !== null) {
+            // Set the value
+            answers[qObj.field] = value;
+            document.getElementById('f_' + qObj.field).value = value;
+
+            // Visually select the matching option
+            const screen = document.querySelector('[data-q="' + qObj.q + '"]');
+            if (screen) {
+              screen.querySelectorAll('.opt').forEach(opt => {
+                if (opt.dataset.value === value) {
+                  opt.classList.add('selected');
+                  const nb = document.getElementById('next' + qObj.q);
+                  if (nb) nb.disabled = false;
+                }
+              });
+            }
+
+            const displayVal = value || 'skipped';
+            setBar('✓ Q' + qObj.q + ': recorded — moving on…', 'd');
+            VE.speak('Got it. ' + (value ? '' : 'Skipping. '), () => {
+              askVoiceQ(index + 1);
+            });
+          } else {
+            setBar('❌ Could not match — trying again', 's');
+            VE.speak('I heard ' + transcript + ' but could not match an option. ' + qObj.ask, () => {
+              setBar('🎙️ Listening again…', 'l');
+              VE.listen(t2 => {
+                const v2 = matchVoice(t2, qObj.map);
+                if (v2 !== null) {
+                  answers[qObj.field] = v2;
+                  document.getElementById('f_' + qObj.field).value = v2;
+                  const screen = document.querySelector('[data-q="' + qObj.q + '"]');
+                  if (screen) screen.querySelectorAll('.opt').forEach(o => { if(o.dataset.value===v2) o.classList.add('selected'); });
+                  VE.speak('Got it.', () => askVoiceQ(index + 1));
+                } else {
+                  // Skip after 2 failures
+                  VE.speak('Moving on to the next question.', () => askVoiceQ(index + 1));
+                }
+              }, () => askVoiceQ(index + 1));
+            });
+          }
+        }, () => {
+          VE.speak('Did not catch that. ' + qObj.ask, () => {
+            setBar('🎙️ Listening again…', 'l');
+            VE.listen(t2 => {
+              const v2 = matchVoice(t2, qObj.map);
+              answers[qObj.field] = v2 || '';
+              document.getElementById('f_' + qObj.field).value = v2 || '';
+              VE.speak('Got it.', () => askVoiceQ(index + 1));
+            }, () => askVoiceQ(index + 1));
+          });
+        });
+      });
+    }
+
+    // Auto-start if voice mode
+    if (VE.isVoiceMode()) {
+      setTimeout(() => {
+        setBar('🔊 Starting voice onboarding…', 's');
+        VE.speak('Welcome. I will now ask you 10 quick questions to build your Financial DNA. Please answer each one by speaking. Let us begin.', () => {
+          askVoiceQ(0);
+        });
+      }, 700);
+    }
+  </script>
+</body>
+</html>

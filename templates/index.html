@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArthSaathi — {{ user.first_name|default:user.username }}'s Guardian</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body data-lang="{{ dna.preferred_language }}">
+
+  <nav>
+    <div class="nav-left">
+      <span class="wordmark">ArthSaathi</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user">{{ user.first_name|default:user.username }}</span>
+      <a href="{% url 'logout' %}" class="nav-logout">Sign out</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <p class="eyebrow">Your Financial DNA is active</p>
+    <h1>Namaste, {{ user.first_name|default:user.username }}.<br>What's on your mind?</h1>
+    <p class="subtitle">
+      Your guardian knows your goals, income, and situation.<br>
+      Just speak — advice is tailored only for you.
+    </p>
+  </section>
+
+  <!-- DNA summary pills -->
+  <section class="dna-pills-section">
+    <div class="dna-pills">
+      <span class="pill">{{ dna.get_income_type_display }}</span>
+      <span class="pill">{{ dna.monthly_income_range }}</span>
+      <span class="pill">Goal: {{ dna.get_primary_goal_display }}</span>
+      <span class="pill">Risk: {{ dna.get_risk_appetite_display }}</span>
+      <span class="pill">{{ dna.get_financial_literacy_display }}</span>
+    </div>
+  </section>
+
+  <section class="orb-section">
+    <div class="orb-container">
+      <div class="orb-wrapper" id="orbWrapper">
+        <div class="orb" id="orb">
+          <div class="orb-ring ring-1"></div>
+          <div class="orb-ring ring-2"></div>
+          <div class="orb-ring ring-3"></div>
+        </div>
+        <div class="orb-label" id="orbLabel">Press to speak</div>
+      </div>
+
+      <div class="transcript-area" id="transcriptArea">
+        <p class="transcript-user" id="transcriptUser"></p>
+        <p class="transcript-bot" id="transcriptBot">I'm ArthSaathi, your personal financial guardian. I know your goals and situation — press the orb and ask me anything. 🙏</p>
+      </div>
+
+      <div class="chips" id="chips">
+        <button class="chip" data-prompt="What should I do first to reach my primary financial goal?">Where do I start?</button>
+        <button class="chip" data-prompt="Am I at risk of any financial scams I should know about?">Scam check</button>
+        <button class="chip" data-prompt="What government schemes am I eligible for?">Govt schemes</button>
+        <button class="chip" data-prompt="How much should I save each month given my income?">How much to save?</button>
+        <button class="chip" data-prompt="What's the safest way for me to start investing?">Start investing</button>
+      </div>
+
+      <button class="stop-btn" id="stopBtn" onclick="stopAll()">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="2"/></svg>
+        Stop
+      </button>
+    </div>
+  </section>
+
+  <section class="history-section">
+    <div class="history-list" id="historyList"></div>
+  </section>
+
+ 
+
+  <script src="{% static 'js/voice-engine.js' %}"></script>
+  <script src="{% static 'js/main.js' %}"></script>
+  <script>
+  // If arriving from voice mode, greet and auto-start listening
+  if (VE.isVoiceMode()) {
+    setTimeout(() => {
+      const name = "{{ user.first_name|default:user.username }}";
+      VE.speak(
+        'Welcome ' + name + '. Your Financial DNA is ready. I am ArthSaathi, your personal financial guardian. The orb is on your screen. Just speak your question at any time — I am listening.',
+        () => { startListening(); }
+      );
+    }, 800);
+  }
+  </script>
+</body>
+</html>

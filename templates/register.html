@@ -1,0 +1,65 @@
+{% extends 'base_auth.html' %}
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+  <h2>Create your account</h2>
+  <p class="sub">Takes 2 minutes. We'll build your financial profile right after.</p>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="post" id="registerForm">
+    {% csrf_token %}
+    <div class="field"><label>First name</label><input type="text" name="first_name" id="firstNameField" required></div>
+    <div class="field"><label>Username</label><input type="text" name="username" id="usernameField" required></div>
+    <div class="field"><label>Password</label><input type="password" name="password" id="passwordField" required></div>
+    <div class="field"><label>Confirm password</label><input type="password" name="password2" id="password2Field" required></div>
+    <button class="btn" type="submit">Continue →</button>
+  </form>
+  <div class="link-row">Already have an account? <a href="{% url 'login' %}">Sign in</a></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const bar = document.getElementById('ve-voice-bar');
+function setBar(text, state) { bar.style.display='block'; bar.className=state||''; bar.textContent=text; }
+
+function runVoiceRegister() {
+  setBar('🔊 Speaking…', 'speaking');
+  VE.speak('Let us create your account. First, please say your first name.', () => {
+    setBar('🎙️ Say your first name…', 'listening');
+    VE.listen(firstName => {
+      document.getElementById('firstNameField').value = firstName;
+      setBar('✓ Name: "' + firstName + '" — now say a username', 'speaking');
+      VE.speak('Hello ' + firstName + '. Now say a username. This is your login name — no spaces.', () => {
+        setBar('🎙️ Say your username…', 'listening');
+        VE.listen(username => {
+          // remove spaces from spoken username
+          const cleanUser = username.replace(/\s+/g, '').toLowerCase();
+          document.getElementById('usernameField').value = cleanUser;
+          setBar('✓ Username: "' + cleanUser + '" — now say a password', 'speaking');
+          VE.speak('Username set to ' + cleanUser + '. Now say a password — at least 6 characters.', () => {
+            setBar('🎙️ Say your password…', 'listening');
+            VE.listen(password => {
+              document.getElementById('passwordField').value = password;
+              document.getElementById('password2Field').value = password;
+              setBar('✓ All details received — creating your account…', 'speaking');
+              VE.speak('Perfect. Creating your account now. Next I will help you build your financial profile.', () => {
+                document.getElementById('registerForm').submit();
+              });
+            }, () => {
+              VE.speak('Could not hear password. Please try again.', runVoiceRegister);
+            });
+          });
+        }, () => {
+          VE.speak('Could not hear username. Please try again.', runVoiceRegister);
+        });
+      });
+    }, () => {
+      VE.speak('Could not hear your name. Please try again.', runVoiceRegister);
+    });
+  });
+}
+
+if (VE.isVoiceMode()) {
+  setTimeout(runVoiceRegister, 600);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base_auth.html' %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+  <h2>Welcome back</h2>
+  <p class="sub">Sign in to continue to your financial guardian.</p>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="post" id="loginForm">
+    {% csrf_token %}
+    <div class="field">
+      <label>Username</label>
+      <input type="text" name="username" id="usernameField" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" name="password" id="passwordField" autocomplete="current-password" required>
+    </div>
+    <button class="btn" type="submit" id="submitBtn">Sign in</button>
+  </form>
+  <div class="link-row">New here? <a href="{% url 'register' %}">Create an account</a></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const bar = document.getElementById('ve-voice-bar');
+
+function setBar(text, state) {
+  bar.style.display = 'block';
+  bar.className = state || '';
+  bar.textContent = text;
+}
+
+function runVoiceLogin() {
+  setBar('🔊 ArthSaathi is speaking…', 'speaking');
+  VE.speak('Welcome back. Please say your username now.', () => {
+    setBar('🎙️ Listening for your username…', 'listening');
+    VE.listen(username => {
+      document.getElementById('usernameField').value = username;
+      setBar('✓ Username: "' + username + '" — now say your password', 'speaking');
+      VE.speak('I heard ' + username + '. Now please say your password.', () => {
+        setBar('🎙️ Listening for your password…', 'listening');
+        VE.listen(password => {
+          document.getElementById('passwordField').value = password;
+          setBar('✓ Password received — signing you in…', 'speaking');
+          VE.speak('Got it. Signing you in now.', () => {
+            document.getElementById('loginForm').submit();
+          });
+        }, () => {
+          setBar('❌ Could not hear password — retrying', 'speaking');
+          VE.speak('I did not catch your password. Please say it again.', () => {
+            setBar('🎙️ Listening for your password…', 'listening');
+            VE.listen(password => {
+              document.getElementById('passwordField').value = password;
+              setBar('✓ Password received — signing you in…', 'speaking');
+              VE.speak('Got it. Signing you in now.', () => {
+                document.getElementById('loginForm').submit();
+              });
+            });
+          });
+        });
+      });
+    }, () => {
+      setBar('❌ Could not hear username — retrying', 'speaking');
+      VE.speak('I did not catch your username. Please try again.', runVoiceLogin);
+    });
+  });
+}
+
+// Auto-start if coming from voice mode
+if (VE.isVoiceMode()) {
+  setTimeout(runVoiceLogin, 600);
+}
+</script>
+{% endblock %}

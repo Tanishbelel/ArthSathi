@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArthSaathi — {% block title %}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --bg:#f5f4f0; --surface:rgba(255,255,255,0.7); --border:rgba(0,0,0,0.08); --text:#1a1a1a; --muted:#888; --error:#c0392b; --gold:#C9A84C; }
+    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem; }
+    .wordmark { font-size:1.1rem; font-weight:600; letter-spacing:-0.02em; margin-bottom:2.5rem; display:block; text-align:center; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:2.5rem; width:100%; max-width:400px; backdrop-filter:blur(12px); }
+    h2 { font-size:1.4rem; font-weight:500; letter-spacing:-0.02em; margin-bottom:0.5rem; }
+    .sub { font-size:0.85rem; color:var(--muted); margin-bottom:2rem; line-height:1.6; }
+    .field { margin-bottom:1rem; }
+    label { display:block; font-size:0.78rem; color:var(--muted); margin-bottom:5px; }
+    input[type=text], input[type=password] { width:100%; padding:10px 14px; border:1px solid var(--border); border-radius:10px; background:rgba(255,255,255,0.8); font-family:inherit; font-size:0.9rem; color:var(--text); outline:none; transition:border-color 0.2s; }
+    input:focus { border-color:rgba(0,0,0,0.25); }
+    .btn { width:100%; padding:11px; background:#1a1a1a; color:#fff; border:none; border-radius:10px; font-family:inherit; font-size:0.9rem; font-weight:500; cursor:pointer; margin-top:0.5rem; transition:opacity 0.2s; }
+    .btn:hover { opacity:0.85; }
+    .error { background:rgba(192,57,43,0.08); border:1px solid rgba(192,57,43,0.2); color:var(--error); padding:10px 14px; border-radius:8px; font-size:0.82rem; margin-bottom:1rem; }
+    .link-row { text-align:center; margin-top:1.25rem; font-size:0.82rem; color:var(--muted); }
+    .link-row a { color:var(--text); font-weight:500; text-decoration:none; }
+    .link-row a:hover { text-decoration:underline; }
+    /* voice bar */
+    #ve-voice-bar { display:none; margin-top:1.25rem; padding:12px 16px; background:#1a1a1a; color:#fff; border-radius:10px; font-size:0.82rem; text-align:center; line-height:1.6; }
+    #ve-voice-bar.listening { background:#2d6a4f; }
+    #ve-voice-bar.speaking  { background:#b5560a; }
+  </style>
+</head>
+<body>
+  <span class="wordmark">ArthSaathi</span>
+  <div class="card">
+    {% block content %}{% endblock %}
+  </div>
+  <div id="ve-voice-bar"></div>
+  <script src="{% static 'js/voice-engine.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
